@@ -65,14 +65,21 @@
 
   const DOT_KEYS = ['bg', 'red', 'green', 'yellow', 'blue', 'magenta', 'cyan', 'fg'];
 
-  // Tarjeta de paleta (ejemplo o propia). Es un div con role=button para poder
-  // anidar el botón de borrar sin meter un <button> dentro de otro.
+  // Tarjeta de paleta (ejemplo o propia) con miniatura de terminal. Es un div con
+  // role=button para poder anidar el botón de borrar sin meter un <button> dentro de otro.
   function paletteCard(p, deletable) {
+    const c = p.colors;
+    const lines = [[c.magenta, 38], [c.blue, 62], [c.fg, 50], [c.green, 30]]
+      .map(([col, w]) => `<i style="background:${col};width:${w}%"></i>`).join('');
     return `
-      <div class="preset button-like" role="button" tabindex="0" data-id="${escapeHtml(p.id)}" title="Aplicar ${escapeHtml(p.name)}">
-        <span class="preset-name">${escapeHtml(p.name)}</span>
-        <span class="preset-dots">${DOT_KEYS.map(k => `<span style="background:${p.colors[k]}"></span>`).join('')}</span>
-        ${deletable ? `<button type="button" class="preset-del" data-del="${escapeHtml(p.id)}" aria-label="Borrar ${escapeHtml(p.name)}">×</button>` : ''}
+      <div class="card" role="button" tabindex="0" data-id="${escapeHtml(p.id)}" title="Aplicar ${escapeHtml(p.name)}">
+        <span class="thumb" style="background:${c.bg}">
+          <span class="thumb-bar" style="background:${c.surface}"><i style="background:${c.red}"></i><i style="background:${c.yellow}"></i><i style="background:${c.green}"></i></span>
+          <span class="thumb-lines">${lines}</span>
+        </span>
+        <span class="card-name">${escapeHtml(p.name)}</span>
+        <span class="card-dots">${DOT_KEYS.map(k => `<span style="background:${c[k]}"></span>`).join('')}</span>
+        ${deletable ? `<button type="button" class="card-del" data-del="${escapeHtml(p.id)}" aria-label="Borrar ${escapeHtml(p.name)}">×</button>` : ''}
       </div>`;
   }
 
@@ -83,16 +90,16 @@
 
   function bindCardList(el, getList, onDelete) {
     const activate = e => {
-      const del = e.target.closest('.preset-del');
+      const del = e.target.closest('.card-del');
       if (del) { onDelete(del.dataset.del); return; }
-      const card = e.target.closest('.preset');
+      const card = e.target.closest('.card');
       if (!card) return;
       const p = getList().find(x => x.id === card.dataset.id);
       if (p) applyPalette(p);
     };
     el.addEventListener('click', activate);
     el.addEventListener('keydown', e => {
-      if ((e.key === 'Enter' || e.key === ' ') && e.target.classList.contains('preset')) {
+      if ((e.key === 'Enter' || e.key === ' ') && e.target.classList.contains('card')) {
         e.preventDefault();
         activate(e);
       }
@@ -147,12 +154,71 @@
     renderProfiles();
   }
 
+  function activePalette() {
+    return presets.concat(myProfiles).find(p => palette.COLOR_KEYS.every(k => p.colors[k] === state[k]));
+  }
+
   function markActivePreset() {
-    const all = presets.concat(myProfiles);
-    document.querySelectorAll('.preset').forEach(card => {
-      const p = all.find(x => x.id === card.dataset.id);
-      const match = !!p && palette.COLOR_KEYS.every(k => p.colors[k] === state[k]);
-      card.classList.toggle('active', match);
+    const active = activePalette();
+    document.querySelectorAll('.card').forEach(card => {
+      card.classList.toggle('active', !!active && card.dataset.id === active.id);
+    });
+    $('stageName').textContent = active ? active.name : 'Paleta personalizada';
+  }
+
+  // ---------- tema de la interfaz: toda la página toma la paleta ----------
+
+  function renderTheme(s) {
+    const root = document.documentElement.style;
+    palette.COLOR_KEYS.forEach(k => root.setProperty('--c-' + k, s[k]));
+    const light = color.isLight(s.bg);
+    const page = light ? color.mix(s.bg, '#000000', 0.04) : color.mix(s.bg, '#000000', 0.35);
+    root.setProperty('--c-page', page);
+    // Texto sobre el acento: el extremo (bg o fg) que más contraste dé con el magenta.
+    const dark = light ? s.fg : s.bg, bright = light ? s.bg : s.fg;
+    root.setProperty('--c-on-accent', color.isLight(s.magenta) ? dark : bright);
+    document.querySelector('meta[name="theme-color"]').setAttribute('content', page);
+  }
+
+  // ---------- pestañas y modo foco ----------
+
+  function openTab(name) {
+    document.querySelectorAll('.tabs [role="tab"]').forEach(t => {
+      const on = t.dataset.tab === name;
+      t.setAttribute('aria-selected', String(on));
+      t.tabIndex = on ? 0 : -1;
+      $('panel-' + t.dataset.tab).hidden = !on;
+    });
+  }
+
+  function bindTabs() {
+    const tabs = Array.from(document.querySelectorAll('.tabs [role="tab"]'));
+    tabs.forEach((t, i) => {
+      t.addEventListener('click', () => openTab(t.dataset.tab));
+      t.addEventListener('keydown', e => {
+        const dir = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+        if (!dir) return;
+        const next = tabs[(i + dir + tabs.length) % tabs.length];
+        openTab(next.dataset.tab);
+        next.focus();
+      });
+    });
+    openTab('palettes');
+
+    // Enlaces de la portada/nav que abren una pestaña concreta.
+    document.querySelectorAll('[data-open-tab]').forEach(a => {
+      a.addEventListener('click', () => {
+        document.body.classList.remove('focus');
+        $('focusBtn').setAttribute('aria-pressed', 'false');
+        $('focusBtn').textContent = 'Pantalla completa';
+        openTab(a.dataset.openTab);
+      });
+    });
+
+    $('focusBtn').addEventListener('click', e => {
+      const on = document.body.classList.toggle('focus');
+      e.currentTarget.setAttribute('aria-pressed', String(on));
+      e.currentTarget.textContent = on ? 'Mostrar editor' : 'Pantalla completa';
     });
   }
 
@@ -163,6 +229,8 @@
     });
     $('opacity').value = state.opacity;
     $('tint').value = state.tint;
+    $('opacityOut').textContent = state.opacity + '%';
+    $('tintOut').textContent = state.tint + '%';
   }
 
   function update(patch) {
@@ -211,8 +279,8 @@
 
   function bindControls() {
     palette.COLOR_KEYS.forEach(bindColor);
-    $('opacity').addEventListener('input', e => update({ opacity: e.target.value }));
-    $('tint').addEventListener('input', e => update({ tint: e.target.value }));
+    $('opacity').addEventListener('input', e => { update({ opacity: e.target.value }); syncInputs(); });
+    $('tint').addEventListener('input', e => { update({ tint: e.target.value }); syncInputs(); });
     $('asciiInput').addEventListener('input', () => {
       try { localStorage.setItem(LS_ASCII, $('asciiInput').value); } catch (e) { /* sin localStorage */ }
       render();
@@ -347,7 +415,7 @@
 
   function renderBar(s) {
     const bar = $('barMock');
-    bar.style.background = s.surface;
+    bar.style.background = s.surface + 'e6';
     bar.style.color = s.fg;
     bar.style.border = `1px solid ${s.selbg}`;
     $('barLeft').innerHTML =
@@ -377,6 +445,7 @@
     const input = $('rofiInput');
     input.style.background = s.surface;
     input.style.color = s.muted;
+    input.querySelector('.rofi-prompt').style.color = s.magenta;
     const items = ['kitty', 'firefox', 'code', 'btop', 'thunar'];
     $('rofiList').innerHTML = items.map((it, i) =>
       `<div class="rofi-item" style="color:${i === 0 ? s.bg : s.fg};background:${i === 0 ? s.green : 'transparent'}">${it}</div>`
@@ -386,6 +455,7 @@
   function render() {
     const s = state;
     const ansi = palette.deriveAnsi(s);
+    renderTheme(s);
     renderAnsiRow(ansi);
     renderTerminal(s, ansi);
     renderBar(s);
@@ -406,5 +476,8 @@
   buildFields();
   syncInputs();
   bindControls();
+  bindTabs();
   render();
+  // Habilitar transiciones recién después de pintar con la paleta guardada.
+  requestAnimationFrame(() => requestAnimationFrame(() => document.documentElement.classList.remove('no-anim')));
 })(window.Nymphaea);

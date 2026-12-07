@@ -1,6 +1,8 @@
 # Nymphaea
 
-Previewer de rice para Linux en una página web, sin dependencias ni build. Sirve para
+Previewer de rice para Linux en una página web, sin dependencias ni build. Armá tu paleta
+sobre un escritorio de mentira (barra, kitty con fastfetch, rofi y dunst) que se actualiza
+en vivo, y la página entera toma tus colores. Sirve para
 ajustar la paleta de tu rice (kitty, fastfetch, barra estilo eww, rofi, dunst) y ver todo
 en vivo antes de tocar el sistema real.
 
@@ -46,7 +48,8 @@ La paleta se guarda en tu navegador (localStorage). Nada se envía a ningún lad
 
 ```text
 index.html        marcado
-css/style.css     estilos
+css/style.css     estilos (toda la interfaz toma la paleta vía variables --c-*)
+assets/           logo del loto y tipografías locales (OFL)
 js/color.js       utilidades de color (puras)
 js/palette.js     modelo de paleta: defaults, validación, derivación ANSI (puro)
 js/presets.js     paletas de ejemplo

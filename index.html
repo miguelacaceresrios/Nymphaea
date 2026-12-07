@@ -1,49 +1,87 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" class="no-anim">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Previsualizá la paleta de tu rice de Linux (kitty, fastfetch, barra, rofi, dunst) antes de tocar el sistema.">
-<title>Nymphaea — rice previewer</title>
+<meta name="description" content="Probá tu rice de Linux antes de tocar tu sistema: paletas en vivo para kitty, rofi, dunst, fastfetch y tu barra, con export a home-manager.">
+<meta name="theme-color" content="#131513">
+<title>Nymphaea · tu rice, antes de tocar tu rice</title>
+<link rel="icon" href="assets/lotus.svg" type="image/svg+xml">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-<div class="wrap">
+<div class="orbs" aria-hidden="true"><span></span><span></span><span></span></div>
 
-  <aside class="panel" id="controls">
-    <h1>Nymphaea</h1>
-    <p class="sub">Previewer de rice: paleta, kitty, fastfetch, barra, rofi, dunst</p>
+<header class="nav">
+  <a class="brand" href="#top">
+    <svg class="lotus" viewBox="0 0 64 64" aria-hidden="true"><use href="#lotus"/></svg>
+    <span>Nymphaea</span>
+  </a>
+  <nav class="nav-links">
+    <a href="#studio" data-open-tab="palettes">Paletas</a>
+    <a href="#studio" data-open-tab="export">Exportar</a>
+    <a href="https://github.com/miguelacaceresrios/Nymphaea" target="_blank" rel="noopener">GitHub ↗</a>
+  </nav>
+</header>
 
-    <h2>Paletas de ejemplo</h2>
-    <div class="presets" id="presetList"></div>
+<main id="top">
+  <section class="hero">
+    <p class="eyebrow">previewer de rice para linux</p>
+    <h1>Tu <em>rice</em>, antes de<br>tocar tu <em>rice</em>.</h1>
+    <p class="lead">Probá paletas en vivo sobre kitty, rofi, dunst, fastfetch y tu barra. Cuando te guste,
+      exportá la config lista para pegar, o directo a home-manager.</p>
+    <div class="cta">
+      <a class="btn btn-primary" href="#studio" data-open-tab="colors">Empezar a personalizar</a>
+      <a class="btn btn-ghost" href="#studio" data-open-tab="palettes">Explorar paletas</a>
+    </div>
+    <ul class="chips" aria-label="Apps soportadas">
+      <li>kitty</li><li>rofi</li><li>dunst</li><li>fastfetch</li><li>eww</li><li>NixOS · home-manager</li>
+    </ul>
+  </section>
 
-    <h2>Mis paletas</h2>
-    <div class="section">
-      <div class="presets" id="profileList"></div>
-      <div class="save-row">
-        <input type="text" id="profileName" maxlength="40" placeholder="Nombre de la paleta" aria-label="Nombre de la paleta">
-        <button id="profileSave" type="button">Guardar</button>
+  <section class="studio" id="studio">
+    <aside class="sidebar glass" id="sidebar">
+      <div class="tabs" role="tablist" aria-label="Secciones del editor">
+        <button role="tab" id="tab-palettes" aria-controls="panel-palettes" data-tab="palettes" aria-selected="true">Paletas</button>
+        <button role="tab" id="tab-colors" aria-controls="panel-colors" data-tab="colors" aria-selected="false">Colores</button>
+        <button role="tab" id="tab-terminal" aria-controls="panel-terminal" data-tab="terminal" aria-selected="false">Terminal</button>
+        <button role="tab" id="tab-export" aria-controls="panel-export" data-tab="export" aria-selected="false">Exportar</button>
       </div>
-      <p class="hint" id="profileMsg" role="status"></p>
-    </div>
 
-    <div id="colorFields"></div>
+      <div class="tab-panel" role="tabpanel" id="panel-palettes" aria-labelledby="tab-palettes">
+        <h2>Paletas de ejemplo</h2>
+        <div class="cards" id="presetList"></div>
 
-    <h2>16 colores ANSI (derivados)</h2>
-    <div class="row16" id="ansiRow"></div>
+        <h2>Mis paletas</h2>
+        <div class="cards" id="profileList"></div>
+        <div class="save-row">
+          <input type="text" id="profileName" maxlength="40" placeholder="Nombre de tu paleta" aria-label="Nombre de la paleta">
+          <button class="btn btn-primary btn-sm" id="profileSave" type="button">Guardar</button>
+        </div>
+        <p class="hint" id="profileMsg" role="status"></p>
+      </div>
 
-    <h2>Terminal</h2>
-    <div class="section">
-      <div class="field"><label for="opacity">Opacidad del fondo</label><input type="range" id="opacity" min="0" max="100"></div>
-      <div class="field"><label for="tint">Tint de la imagen</label><input type="range" id="tint" min="0" max="100"></div>
-      <label class="hint" for="imgInput">Imagen de fondo (opcional, no se sube a ningún lado)</label>
-      <input type="file" id="imgInput" accept="image/*">
-      <button id="imgClear" type="button" hidden>Quitar imagen</button>
-    </div>
+      <div class="tab-panel" role="tabpanel" id="panel-colors" aria-labelledby="tab-colors" hidden>
+        <div id="colorFields"></div>
+        <h2>16 colores ANSI <span class="tag">derivados</span></h2>
+        <div class="row16" id="ansiRow"></div>
+      </div>
 
-    <h2>Logo fastfetch</h2>
-    <div class="section">
-      <textarea id="asciiInput" spellcheck="false">                  .
+      <div class="tab-panel" role="tabpanel" id="panel-terminal" aria-labelledby="tab-terminal" hidden>
+        <h2>Transparencia</h2>
+        <div class="field"><label for="opacity">Opacidad del fondo</label><input type="range" id="opacity" min="0" max="100"><output id="opacityOut"></output></div>
+        <div class="field"><label for="tint">Tint de la imagen</label><input type="range" id="tint" min="0" max="100"><output id="tintOut"></output></div>
+
+        <h2>Imagen de fondo</h2>
+        <label class="drop" for="imgInput">
+          <input type="file" id="imgInput" accept="image/*">
+          <span>Elegí una imagen para el fondo de kitty</span>
+          <small>Se queda en tu navegador, no se sube a ningún lado.</small>
+        </label>
+        <button class="btn btn-ghost btn-sm" id="imgClear" type="button" hidden>Quitar imagen</button>
+
+        <h2>Logo de fastfetch</h2>
+        <textarea id="asciiInput" spellcheck="false" rows="10">                  .
                  / \
                 /   \
        .       /  .  \       .
@@ -58,76 +96,99 @@
    ~ ~~~~~~~~~ '-._|_.-' ~~~~~~~~~ ~
      ~~  ~~~~~   ~~~~~   ~~~~~  ~~
         ~~~   ~~~~   ~~~~   ~~~</textarea>
-    </div>
-
-    <h2>Exportar</h2>
-    <div class="section">
-      <select id="exportTarget" aria-label="Archivo a exportar"></select>
-      <p class="hint" id="exportPath"></p>
-      <textarea id="exportOut" readonly spellcheck="false"></textarea>
-      <div class="btnrow">
-        <button id="copyBtn" type="button">Copiar</button>
-        <button id="downloadBtn" type="button">Descargar</button>
+        <p class="hint">Las líneas con <code>~</code> van en verde, el resto en magenta.</p>
       </div>
-    </div>
 
-    <h2>Importar</h2>
-    <div class="section">
-      <textarea id="importIn" spellcheck="false" placeholder="Pegá acá tu kitty.conf (o solo las líneas de colores)"></textarea>
-      <button id="importBtn" type="button">Importar kitty.conf</button>
-      <p class="hint" id="importMsg" role="status"></p>
-    </div>
-
-    <button id="resetBtn" type="button">Restaurar paleta por defecto</button>
-  </aside>
-
-  <main class="previews">
-    <div class="panel">
-      <div class="mock-label">Terminal: kitty + fastfetch</div>
-      <div class="term">
-        <div class="term-bar" id="termBar">
-          <span class="dot"></span><span class="dot"></span><span class="dot"></span>
-          <span id="termTitle">user@nixos: ~</span>
+      <div class="tab-panel" role="tabpanel" id="panel-export" aria-labelledby="tab-export" hidden>
+        <h2>Exportar</h2>
+        <select id="exportTarget" aria-label="Archivo a exportar"></select>
+        <p class="hint mono" id="exportPath"></p>
+        <textarea id="exportOut" readonly spellcheck="false"></textarea>
+        <div class="btnrow">
+          <button class="btn btn-primary btn-sm" id="copyBtn" type="button">Copiar</button>
+          <button class="btn btn-ghost btn-sm" id="downloadBtn" type="button">Descargar</button>
         </div>
-        <div class="term-body" id="termBody">
-          <div class="term-bg" id="termBg"></div>
-          <div class="term-content">
-            <pre id="asciiOut"></pre>
-            <div id="modsOut"></div>
-          </div>
-          <div class="term-prompt" id="promptOut"></div>
-        </div>
+
+        <h2>Importar</h2>
+        <textarea id="importIn" spellcheck="false" rows="4" placeholder="Pegá acá tu kitty.conf (o solo las líneas de colores)"></textarea>
+        <button class="btn btn-ghost btn-sm" id="importBtn" type="button">Importar kitty.conf</button>
+        <p class="hint" id="importMsg" role="status"></p>
+
+        <button class="btn btn-link" id="resetBtn" type="button">Restaurar paleta por defecto</button>
       </div>
-    </div>
+    </aside>
 
-    <div class="grid2">
-      <div class="panel">
-        <div class="mock-label">Barra / panel (estilo eww)</div>
-        <div id="barMock">
+    <div class="stage-wrap">
+      <div class="stage-toolbar">
+        <span class="live"><i></i> vista previa en vivo</span>
+        <span class="stage-name" id="stageName"></span>
+        <button class="btn btn-ghost btn-sm" id="focusBtn" type="button" aria-pressed="false">Pantalla completa</button>
+      </div>
+
+      <div class="desktop" id="desktop">
+        <div class="wallpaper" aria-hidden="true">
+          <svg class="wall-lotus" viewBox="0 0 64 64"><use href="#lotus"/></svg>
+        </div>
+
+        <div class="win bar" id="barMock">
           <div id="barLeft"></div>
           <div id="barCenter"></div>
           <div id="barRight"></div>
         </div>
-      </div>
 
-      <div class="panel">
-        <div class="mock-label">Notificación (dunst)</div>
-        <div id="dunstMock">
+        <div class="win term" id="termWin">
+          <div class="term-bar" id="termBar">
+            <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+            <span id="termTitle">user@nixos: ~</span>
+          </div>
+          <div class="term-body" id="termBody">
+            <div class="term-bg" id="termBg"></div>
+            <div class="term-content">
+              <pre id="asciiOut"></pre>
+              <div id="modsOut"></div>
+            </div>
+            <div class="term-prompt" id="promptOut"></div>
+          </div>
+        </div>
+
+        <div class="win rofi" id="rofiMock">
+          <div id="rofiInput"><span class="rofi-prompt">❯</span> buscar...</div>
+          <div id="rofiList"></div>
+        </div>
+
+        <div class="win dunst" id="dunstMock">
           <div id="dunstTitle">Rebuild terminado</div>
           <div id="dunstBody">nixos-rebuild switch terminó sin errores</div>
         </div>
       </div>
     </div>
+  </section>
+</main>
 
-    <div class="panel">
-      <div class="mock-label">Rofi (launcher)</div>
-      <div id="rofiMock">
-        <div id="rofiInput">buscar...</div>
-        <div id="rofiList"></div>
-      </div>
-    </div>
-  </main>
-</div>
+<footer class="foot">
+  <span>Nymphaea · hecho para ricers · MIT</span>
+  <span>Todo corre en tu navegador. Nada se envía a ningún lado.</span>
+</footer>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="lotusGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0"/>
+      <stop offset="1"/>
+    </linearGradient>
+    <symbol id="lotus" viewBox="0 0 64 64">
+      <g fill="none" stroke="url(#lotusGrad)" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round">
+        <path d="M32 10c7 8 9 17 0 29c-9-12-7-21 0-29z"/>
+        <path d="M32 39c-2-11-10-18-21-18c1 11 9 18 21 18z"/>
+        <path d="M32 39c2-11 10-18 21-18c-1 11-9 18-21 18z"/>
+        <path d="M32 39c-8-5-19-5-27 1c8 6 19 6 27-1z"/>
+        <path d="M32 39c8-5 19-5 27 1c-8 6-19 6-27-1z"/>
+        <path d="M12 50c7 3.5 33 3.5 40 0"/>
+        <path d="M20 56c5 2 19 2 24 0"/>
+      </g>
+    </symbol>
+  </defs>
+</svg>
 
 <script src="js/color.js"></script>
 <script src="js/palette.js"></script>
