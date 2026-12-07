@@ -1,10 +1,9 @@
 # Nymphaea
 
 Previewer de rice para Linux en una página web, sin dependencias ni build. Armá tu paleta
-sobre un escritorio de mentira (barra, kitty con fastfetch, rofi y dunst) que se actualiza
-en vivo, y la página entera toma tus colores. Sirve para
-ajustar la paleta de tu rice (kitty, fastfetch, barra estilo eww, rofi, dunst) y ver todo
-en vivo antes de tocar el sistema real.
+sobre un escritorio de mentira (barra, kitty con fastfetch, rofi y dunst) que se actualiza en
+vivo, exportá la config lista para pegar y recién ahí tocá tu sistema. La página entera toma
+tus colores.
 
 Probalo online: https://miguelacaceresrios.github.io/Nymphaea/
 
