@@ -13,8 +13,10 @@ Por ahora los mockups y valores de ejemplo apuntan a **NixOS**.
 
 Abrí `index.html` en el navegador. No necesita servidor.
 
-La portada es un jardín zen que toma tu paleta: mové el cursor para rastrillar la arena,
-hacé clic en la arena para dejar círculos o en el agua para hacer ondas.
+La portada es un jardín zen que toma tu paleta, con islas de musgo, un camino de piedras y
+un estanque con koi. Mové el cursor para rastrillar la arena, hacé clic en la arena para dejar
+círculos o en el agua para hacer ondas: los koi se acercan como si les dieras de comer, y
+huyen si les acercás el cursor.
 
 - Arrancá desde una paleta de ejemplo: Nymphaea, Catppuccin Mocha y Latte, Nord, Gruvbox Dark,
   Tokyo Night o Rosé Pine.
