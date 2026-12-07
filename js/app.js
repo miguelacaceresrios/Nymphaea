@@ -2,6 +2,7 @@
 (function (N) {
   const { palette, color, exporters } = N;
   const LS_KEY = 'nymphaea_state_v2';
+  const LS_TARGET = 'nymphaea_export_target';
   const $ = id => document.getElementById(id);
 
   const FIELD_GROUPS = [
@@ -139,11 +140,47 @@
       render();
     });
 
-    $('exportBtn').addEventListener('click', async e => {
-      const out = $('exportOut');
-      out.value = exporters.kitty(state, { hasImage: !!bgImageData });
-      const ok = await copyText(out.value, out);
-      flash(e.currentTarget, ok ? 'Copiado ✓' : 'Seleccionado: copiá con Ctrl+C');
+    const sel = $('exportTarget');
+    sel.innerHTML = exporters.targets.map(t => `<option value="${t.id}">${escapeHtml(t.label)}</option>`).join('');
+    try {
+      const saved = localStorage.getItem(LS_TARGET);
+      if (exporters.targets.some(t => t.id === saved)) sel.value = saved;
+    } catch (e) { /* sin localStorage */ }
+    sel.addEventListener('change', () => {
+      try { localStorage.setItem(LS_TARGET, sel.value); } catch (e) { /* sin localStorage */ }
+      renderExport();
+    });
+
+    $('copyBtn').addEventListener('click', async e => {
+      const btn = e.currentTarget;
+      const ok = await copyText($('exportOut').value, $('exportOut'));
+      flash(btn, ok ? 'Copiado ✓' : 'Usá Ctrl+C');
+    });
+
+    $('downloadBtn').addEventListener('click', () => {
+      const t = currentTarget();
+      const blob = new Blob([$('exportOut').value], { type: 'text/plain;charset=utf-8' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = t.filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    });
+  }
+
+  function currentTarget() {
+    const id = $('exportTarget').value;
+    return exporters.targets.find(t => t.id === id) || exporters.targets[0];
+  }
+
+  function renderExport() {
+    const t = currentTarget();
+    $('exportPath').textContent = '→ ' + t.path;
+    $('exportOut').value = exporters.build(t.id, state, {
+      hasImage: !!bgImageData,
+      ascii: $('asciiInput').value
     });
   }
 
@@ -176,12 +213,12 @@
 
     const ascii = $('asciiInput').value;
     $('asciiOut').innerHTML = ascii.split('\n').map(line =>
-      span(/^\s*~|~~~/.test(line) ? s.green : s.magenta, escapeHtml(line))
+      span(palette.logoLineRole(line) === 2 ? s.green : s.magenta, escapeHtml(line))
     ).join('\n');
 
     const mods = [
       ['os', 'NixOS 25.11'], ['kernel', '6.12'], ['wm', 'Hyprland'], ['shell', 'bash'],
-      ['term', 'kitty'], ['pkgs', '1024 (nix-system)'], ['mem', '3.2 GiB / 16 GiB'], ['uptime', '2h 14m']
+      ['terminal', 'kitty'], ['packages', '1024 (nix-system)'], ['memory', '3.2 GiB / 16 GiB'], ['uptime', '2h 14m']
     ];
     const blocks = row => row.map(c => `<span class="block" style="background:${c}"></span>`).join('');
     $('modsOut').innerHTML =
@@ -243,6 +280,7 @@
     renderBar(s);
     renderDunst(s);
     renderRofi(s);
+    renderExport();
     $('imgClear').hidden = !bgImageData;
   }
 

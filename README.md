@@ -15,7 +15,23 @@ Abrí `index.html` en el navegador. No necesita servidor.
   (el damero representa tu escritorio).
 - Subí una imagen para probarla como fondo del terminal, con tint ajustable.
 - Editá el ASCII del logo y mirá cómo queda coloreado.
-- "Copiar kitty.conf" genera la paleta lista para pegar en `~/.config/kitty/kitty.conf`.
+- En "Exportar" elegí el archivo, y copialo o descargalo. Se actualiza en vivo y te indica
+  dónde va.
+
+## Exportaciones
+
+| Archivo | Destino |
+| --- | --- |
+| `kitty.conf` | `~/.config/kitty/kitty.conf` |
+| `nymphaea.rasi` | `~/.config/rofi/` y en `config.rasi`: `@theme "nymphaea"` |
+| `dunstrc` | `~/.config/dunst/dunstrc` |
+| `config.jsonc` + `logo.txt` | `~/.config/fastfetch/` |
+| `colors.scss` | `~/.config/eww/` y en `eww.scss`: `@import "colors";` |
+| `nymphaea.nix` | módulo de home-manager: `imports = [ ./nymphaea.nix ];` |
+
+Fastfetch usa los nombres de color ANSI (`magenta`, `blue`...), así toma la paleta del
+terminal que configuraste con kitty. El módulo de NixOS genera kitty, dunst y fastfetch
+desde los mismos datos que los archivos sueltos, y apunta rofi al `.rasi` exportado.
 
 La paleta se guarda en tu navegador (localStorage). Nada se envía a ningún lado.
 
@@ -26,7 +42,7 @@ index.html        marcado
 css/style.css     estilos
 js/color.js       utilidades de color (puras)
 js/palette.js     modelo de paleta: defaults, validación, derivación ANSI (puro)
-js/exporters.js   generadores de configs (puros: estado -> texto)
+js/exporters.js   generadores de configs y módulo home-manager (puros: estado -> texto)
 js/app.js         interfaz y mockups
 ```
 
@@ -34,8 +50,6 @@ La lógica pura no toca el DOM, así se puede reutilizar si más adelante se por
 
 ## Roadmap
 
-- Exportar todo lo que se previsualiza: rofi (`.rasi`), dunst (`dunstrc`), fastfetch, eww (`scss`).
-- Exportar para NixOS / home-manager (`programs.kitty.settings`, etc.).
 - Importar un `kitty.conf` pegado para rellenar los campos.
 - Perfiles guardados y paletas de ejemplo.
 - Publicar en GitHub Pages.

@@ -47,9 +47,18 @@
         ~~~   ~~~~   ~~~~   ~~~</textarea>
     </div>
 
-    <button id="exportBtn" type="button">Copiar kitty.conf</button>
+    <h2>Exportar</h2>
+    <div class="section">
+      <select id="exportTarget" aria-label="Archivo a exportar"></select>
+      <p class="hint" id="exportPath"></p>
+      <textarea id="exportOut" readonly spellcheck="false"></textarea>
+      <div class="btnrow">
+        <button id="copyBtn" type="button">Copiar</button>
+        <button id="downloadBtn" type="button">Descargar</button>
+      </div>
+    </div>
+
     <button id="resetBtn" type="button">Restaurar paleta por defecto</button>
-    <textarea id="exportOut" readonly placeholder="El kitty.conf generado aparece acá"></textarea>
   </aside>
 
   <main class="previews">

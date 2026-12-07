@@ -36,7 +36,10 @@ textarea { width: 100%; height: 70px; font-family: var(--mono); font-size: 11px;
 button { font-size: 12px; padding: 7px 10px; border: 1px solid var(--ui-border); border-radius: 6px; background: var(--ui-panel); color: var(--ui-text); cursor: pointer; width: 100%; margin-top: 4px; }
 button:hover { background: var(--ui-bg); }
 input[type=file] { font-size: 11px; color: var(--ui-muted); max-width: 100%; }
-#exportOut { height: 140px; margin-top: 8px; }
+select { width: 100%; font-size: 12px; padding: 6px 8px; border: 1px solid var(--ui-border); border-radius: 6px; background: var(--ui-bg); color: var(--ui-text); }
+#exportPath { font-family: var(--mono); word-break: break-all; }
+#exportOut { height: 220px; white-space: pre; overflow: auto; }
+.btnrow { display: flex; gap: 6px; }
 
 .previews { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
 .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }

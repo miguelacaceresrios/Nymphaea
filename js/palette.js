@@ -44,5 +44,11 @@
     return normal.concat(bright);
   }
 
-  N.palette = { COLOR_KEYS, RANGE_KEYS, DEFAULTS, sanitize, deriveAnsi };
+  // Color de cada línea del logo: 2 (verde, "agua") si es una línea de ~, si no 1 (magenta).
+  // Lo usan el mockup y el exportador de fastfetch, para que coincidan.
+  function logoLineRole(line) {
+    return /^\s*~|~~~/.test(line) ? 2 : 1;
+  }
+
+  N.palette = { COLOR_KEYS, RANGE_KEYS, DEFAULTS, sanitize, deriveAnsi, logoLineRole };
 })(window.Nymphaea = window.Nymphaea || {});
