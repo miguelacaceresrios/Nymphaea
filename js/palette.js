@@ -1,0 +1,48 @@
+// Modelo de paleta: valores por defecto, validación y derivación de los 16 ANSI.
+(function (N) {
+  const { isHex, mix } = N.color;
+
+  const COLOR_KEYS = [
+    'bg', 'surface', 'selbg', 'fg', 'muted', 'cursor',
+    'red', 'green', 'yellow', 'blue', 'magenta', 'cyan'
+  ];
+  const RANGE_KEYS = ['opacity', 'tint'];
+
+  const DEFAULTS = {
+    bg: '#131513', surface: '#1d201d', selbg: '#2a2f2a',
+    fg: '#e6e8e3', muted: '#6f756e', cursor: '#e8b4c2',
+    red: '#d08a96', green: '#7fa37f', yellow: '#d4c08e',
+    blue: '#8aa6c8', magenta: '#e8b4c2', cyan: '#8fb8a4',
+    opacity: 85, tint: 50
+  };
+
+  // Acepta cualquier cosa (p. ej. JSON de localStorage) y devuelve un estado válido.
+  function sanitize(raw) {
+    const out = { ...DEFAULTS };
+    if (!raw || typeof raw !== 'object') return out;
+    COLOR_KEYS.forEach(k => {
+      if (isHex(raw[k])) out[k] = raw[k].toLowerCase();
+    });
+    RANGE_KEYS.forEach(k => {
+      const v = Number(raw[k]);
+      if (raw[k] !== null && raw[k] !== '' && Number.isFinite(v)) {
+        out[k] = Math.min(100, Math.max(0, Math.round(v)));
+      }
+    });
+    return out;
+  }
+
+  // Orden ANSI estándar: negro, rojo, verde, amarillo, azul, magenta, cian, blanco,
+  // y luego sus versiones brillantes.
+  function deriveAnsi(s) {
+    const normal = [s.surface, s.red, s.green, s.yellow, s.blue, s.magenta, s.cyan, s.fg];
+    const bright = [
+      s.muted,
+      ...normal.slice(1, 7).map(c => mix(c, '#ffffff', 0.18)),
+      mix(s.fg, '#ffffff', 0.5)
+    ];
+    return normal.concat(bright);
+  }
+
+  N.palette = { COLOR_KEYS, RANGE_KEYS, DEFAULTS, sanitize, deriveAnsi };
+})(window.Nymphaea = window.Nymphaea || {});

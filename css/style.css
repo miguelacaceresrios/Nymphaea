@@ -1,0 +1,73 @@
+:root {
+  --ui-bg: #f4f4f2; --ui-panel: #ffffff; --ui-border: #dcdcd8;
+  --ui-text: #1a1a18; --ui-muted: #70706a; --ui-accent: #7fa37f;
+  --mono: 'JetBrains Mono', 'Fira Code', ui-monospace, Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ui-bg: #17171a; --ui-panel: #1f2023; --ui-border: #33343a;
+    --ui-text: #e8e8e4; --ui-muted: #9a9a96; --ui-accent: #9dbd9a;
+  }
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; background: var(--ui-bg); color: var(--ui-text); }
+
+.wrap { display: grid; grid-template-columns: 300px 1fr; gap: 16px; padding: 16px; max-width: 1400px; margin: 0 auto; }
+@media (max-width: 900px) { .wrap { grid-template-columns: 1fr; } }
+
+.panel { background: var(--ui-panel); border: 1px solid var(--ui-border); border-radius: 12px; padding: 14px; }
+h1 { font-size: 15px; font-weight: 600; margin: 0 0 4px; }
+.sub { font-size: 11px; color: var(--ui-muted); margin: 0 0 16px; }
+h2 { font-size: 13px; font-weight: 600; margin: 0 0 10px; color: var(--ui-muted); text-transform: uppercase; letter-spacing: .04em; }
+.section { margin-bottom: 16px; }
+
+.field { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+.field label { font-size: 12px; color: var(--ui-muted); flex: 1; }
+.field input[type=color] { width: 34px; height: 24px; border: 1px solid var(--ui-border); border-radius: 4px; padding: 0; background: none; cursor: pointer; }
+.field input[type=text] { width: 84px; font-size: 11px; font-family: var(--mono); border: 1px solid var(--ui-border); border-radius: 4px; padding: 3px 5px; background: var(--ui-bg); color: var(--ui-text); }
+.field input[type=range] { width: 110px; }
+.hint { font-size: 11px; color: var(--ui-muted); display: block; margin: 8px 0 4px; }
+
+.row16 { display: grid; grid-template-columns: repeat(8, 1fr); gap: 4px; margin-bottom: 16px; }
+.swatch { height: 22px; border: 1px solid var(--ui-border); border-radius: 3px; }
+
+textarea { width: 100%; height: 70px; font-family: var(--mono); font-size: 11px; border: 1px solid var(--ui-border); border-radius: 6px; padding: 6px; background: var(--ui-bg); color: var(--ui-text); resize: vertical; }
+button { font-size: 12px; padding: 7px 10px; border: 1px solid var(--ui-border); border-radius: 6px; background: var(--ui-panel); color: var(--ui-text); cursor: pointer; width: 100%; margin-top: 4px; }
+button:hover { background: var(--ui-bg); }
+input[type=file] { font-size: 11px; color: var(--ui-muted); max-width: 100%; }
+#exportOut { height: 140px; margin-top: 8px; }
+
+.previews { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+@media (max-width: 700px) { .grid2 { grid-template-columns: 1fr; } }
+.mock-label { font-size: 11px; color: var(--ui-muted); margin-bottom: 6px; text-transform: uppercase; letter-spacing: .04em; }
+pre { margin: 0; white-space: pre; font-family: var(--mono); }
+
+/* Terminal: el damero representa el escritorio que se ve a través de la transparencia. */
+.term { border-radius: 10px; overflow: hidden; min-height: 300px; }
+.term-bar { display: flex; align-items: center; gap: 6px; padding: 8px 12px; }
+.dot { width: 9px; height: 9px; border-radius: 50%; }
+#termTitle { font-size: 11px; margin-left: 8px; font-family: var(--mono); }
+.term-body {
+  position: relative; padding: 16px 18px; font-size: 12.5px; line-height: 1.55;
+  font-family: var(--mono); overflow-x: auto;
+  background: repeating-conic-gradient(#8a8a8a 0 25%, #b5b5b5 0 50%) 50% / 16px 16px;
+}
+.term-bg { position: absolute; inset: 0; background-size: cover; background-position: center; }
+.term-content { position: relative; display: flex; gap: 24px; flex-wrap: wrap; align-items: flex-start; }
+.term-prompt { position: relative; margin-top: 14px; }
+.blocks { margin-top: 6px; line-height: 0; }
+.block { display: inline-block; width: 18px; height: 14px; }
+.cursor { display: inline-block; width: 8px; height: 1.1em; vertical-align: text-bottom; }
+
+#barMock { border-radius: 10px; padding: 10px 14px; display: flex; align-items: center; justify-content: space-between; font-size: 11.5px; font-family: var(--mono); }
+#barLeft, #barRight { display: flex; align-items: center; gap: 10px; }
+.ws { padding: 2px 8px; border-radius: 5px; }
+
+#dunstMock { border-radius: 10px; padding: 12px 14px; font-size: 12px; max-width: 280px; margin-left: auto; }
+#dunstTitle { font-weight: 600; margin-bottom: 4px; }
+
+#rofiMock { border-radius: 10px; padding: 10px; max-width: 360px; font-family: var(--mono); }
+#rofiInput { padding: 8px 10px; border-radius: 6px; font-size: 12px; margin-bottom: 6px; }
+.rofi-item { padding: 7px 10px; border-radius: 5px; font-size: 12.5px; }

@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Previsualizá la paleta de tu rice de Linux (kitty, fastfetch, barra, rofi, dunst) antes de tocar el sistema.">
+<title>Nymphaea — rice previewer</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="wrap">
+
+  <aside class="panel" id="controls">
+    <h1>Nymphaea</h1>
+    <p class="sub">Previewer de rice: paleta, kitty, fastfetch, barra, rofi, dunst</p>
+
+    <div id="colorFields"></div>
+
+    <h2>16 colores ANSI (derivados)</h2>
+    <div class="row16" id="ansiRow"></div>
+
+    <h2>Terminal</h2>
+    <div class="section">
+      <div class="field"><label for="opacity">Opacidad del fondo</label><input type="range" id="opacity" min="0" max="100"></div>
+      <div class="field"><label for="tint">Tint de la imagen</label><input type="range" id="tint" min="0" max="100"></div>
+      <label class="hint" for="imgInput">Imagen de fondo (opcional, no se sube a ningún lado)</label>
+      <input type="file" id="imgInput" accept="image/*">
+      <button id="imgClear" type="button" hidden>Quitar imagen</button>
+    </div>
+
+    <h2>Logo fastfetch</h2>
+    <div class="section">
+      <textarea id="asciiInput" spellcheck="false">                  .
+                 / \
+                /   \
+       .       /  .  \       .
+      / '.    /  / \  \    .' \
+     |    '. /  /   \  \ .'    |
+      \     \|  |   |  |/     /
+  .-'''\     \  |   |  /     /'''-.
+   \    '.    \ |   | /    .'    /
+    '.    '.   \|   |/   .'    .'
+      '-.   '-._\   /_.-'   .-'
+         '-.___  '.'  ___.-'
+   ~ ~~~~~~~~~ '-._|_.-' ~~~~~~~~~ ~
+     ~~  ~~~~~   ~~~~~   ~~~~~  ~~
+        ~~~   ~~~~   ~~~~   ~~~</textarea>
+    </div>
+
+    <button id="exportBtn" type="button">Copiar kitty.conf</button>
+    <button id="resetBtn" type="button">Restaurar paleta por defecto</button>
+    <textarea id="exportOut" readonly placeholder="El kitty.conf generado aparece acá"></textarea>
+  </aside>
+
+  <main class="previews">
+    <div class="panel">
+      <div class="mock-label">Terminal: kitty + fastfetch</div>
+      <div class="term">
+        <div class="term-bar" id="termBar">
+          <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+          <span id="termTitle">user@nixos: ~</span>
+        </div>
+        <div class="term-body" id="termBody">
+          <div class="term-bg" id="termBg"></div>
+          <div class="term-content">
+            <pre id="asciiOut"></pre>
+            <div id="modsOut"></div>
+          </div>
+          <div class="term-prompt" id="promptOut"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid2">
+      <div class="panel">
+        <div class="mock-label">Barra / panel (estilo eww)</div>
+        <div id="barMock">
+          <div id="barLeft"></div>
+          <div id="barCenter"></div>
+          <div id="barRight"></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="mock-label">Notificación (dunst)</div>
+        <div id="dunstMock">
+          <div id="dunstTitle">Rebuild terminado</div>
+          <div id="dunstBody">nixos-rebuild switch terminó sin errores</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="mock-label">Rofi (launcher)</div>
+      <div id="rofiMock">
+        <div id="rofiInput">buscar...</div>
+        <div id="rofiList"></div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script src="js/color.js"></script>
+<script src="js/palette.js"></script>
+<script src="js/exporters.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

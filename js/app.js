@@ -1,0 +1,253 @@
+// Capa de interfaz: enlaza controles, persiste el estado y pinta los mockups.
+(function (N) {
+  const { palette, color, exporters } = N;
+  const LS_KEY = 'nymphaea_state_v2';
+  const $ = id => document.getElementById(id);
+
+  const FIELD_GROUPS = [
+    {
+      title: 'Paleta base',
+      fields: [
+        ['bg', 'Fondo'], ['surface', 'Superficie'], ['selbg', 'Selección'],
+        ['fg', 'Texto'], ['muted', 'Texto apagado'], ['cursor', 'Cursor']
+      ]
+    },
+    {
+      title: 'Acentos (ANSI)',
+      fields: [
+        ['red', 'Rojo / error'], ['green', 'Verde / ok'], ['yellow', 'Amarillo / aviso'],
+        ['blue', 'Azul'], ['magenta', 'Magenta'], ['cyan', 'Cian']
+      ]
+    }
+  ];
+
+  let state = load();
+  let bgImageData = null;
+
+  function load() {
+    try {
+      return palette.sanitize(JSON.parse(localStorage.getItem(LS_KEY) || 'null'));
+    } catch (e) {
+      return palette.sanitize(null);
+    }
+  }
+
+  function save() {
+    try { localStorage.setItem(LS_KEY, JSON.stringify(state)); } catch (e) { /* modo privado, cuota, etc. */ }
+  }
+
+  function escapeHtml(str) {
+    return str.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  }
+
+  function span(c, text) {
+    return `<span style="color:${c}">${text}</span>`;
+  }
+
+  // ---------- controles ----------
+
+  function buildFields() {
+    const root = $('colorFields');
+    root.innerHTML = FIELD_GROUPS.map(g => `
+      <h2>${g.title}</h2>
+      <div class="section">
+        ${g.fields.map(([id, label]) => `
+          <div class="field">
+            <label for="${id}">${label}</label>
+            <input type="color" id="${id}">
+            <input type="text" id="${id}_t" spellcheck="false" maxlength="7" aria-label="${label} (hex)">
+          </div>`).join('')}
+      </div>`).join('');
+  }
+
+  function syncInputs() {
+    palette.COLOR_KEYS.forEach(id => {
+      $(id).value = state[id];
+      $(id + '_t').value = state[id];
+    });
+    $('opacity').value = state.opacity;
+    $('tint').value = state.tint;
+  }
+
+  function update(patch) {
+    state = palette.sanitize({ ...state, ...patch });
+    save();
+    render();
+  }
+
+  function bindColor(id) {
+    const colorEl = $(id), textEl = $(id + '_t');
+    colorEl.addEventListener('input', () => {
+      textEl.value = colorEl.value;
+      update({ [id]: colorEl.value });
+    });
+    textEl.addEventListener('input', () => {
+      let v = textEl.value.trim();
+      if (v && v[0] !== '#') v = '#' + v;
+      if (color.isHex(v)) {
+        colorEl.value = v.toLowerCase();
+        update({ [id]: v });
+      }
+    });
+    // Si el texto quedó inválido al salir del campo, volver al valor vigente.
+    textEl.addEventListener('blur', () => { textEl.value = state[id]; });
+  }
+
+  function flash(btn, text) {
+    const original = btn.dataset.label || btn.textContent;
+    btn.dataset.label = original;
+    btn.textContent = text;
+    clearTimeout(btn._t);
+    btn._t = setTimeout(() => { btn.textContent = original; }, 1500);
+  }
+
+  async function copyText(text, fallbackEl) {
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch (e) {
+      // file:// o navegadores sin permiso de portapapeles: seleccionar para copiar a mano.
+      fallbackEl.focus();
+      fallbackEl.select();
+      try { return document.execCommand('copy'); } catch (e2) { return false; }
+    }
+  }
+
+  function bindControls() {
+    palette.COLOR_KEYS.forEach(bindColor);
+    $('opacity').addEventListener('input', e => update({ opacity: e.target.value }));
+    $('tint').addEventListener('input', e => update({ tint: e.target.value }));
+    $('asciiInput').addEventListener('input', render);
+
+    $('imgInput').addEventListener('change', e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => { bgImageData = ev.target.result; render(); };
+      reader.readAsDataURL(file);
+    });
+    $('imgClear').addEventListener('click', () => {
+      bgImageData = null;
+      $('imgInput').value = '';
+      render();
+    });
+
+    $('resetBtn').addEventListener('click', () => {
+      state = palette.sanitize(null);
+      save();
+      syncInputs();
+      render();
+    });
+
+    $('exportBtn').addEventListener('click', async e => {
+      const out = $('exportOut');
+      out.value = exporters.kitty(state, { hasImage: !!bgImageData });
+      const ok = await copyText(out.value, out);
+      flash(e.currentTarget, ok ? 'Copiado ✓' : 'Seleccionado: copiá con Ctrl+C');
+    });
+  }
+
+  // ---------- mockups ----------
+
+  function renderAnsiRow(ansi) {
+    $('ansiRow').innerHTML = ansi.map((c, i) =>
+      `<span class="swatch" style="background:${c}" title="color${i} ${c}"></span>`
+    ).join('');
+  }
+
+  function renderTerminal(s, ansi) {
+    const bar = $('termBar');
+    bar.style.background = s.surface;
+    bar.querySelectorAll('.dot').forEach((d, i) => {
+      d.style.background = [s.red, s.yellow, s.green][i];
+    });
+    $('termTitle').style.color = s.muted;
+
+    // Capa de fondo separada del texto: background_opacity de kitty solo afecta al fondo.
+    const bg = $('termBg');
+    const a = color.alphaHex(s.tint);
+    bg.style.backgroundColor = s.bg;
+    bg.style.backgroundImage = bgImageData
+      ? `linear-gradient(${s.bg}${a}, ${s.bg}${a}), url("${bgImageData}")`
+      : 'none';
+    bg.style.opacity = s.opacity / 100;
+
+    $('termBody').style.color = s.fg;
+
+    const ascii = $('asciiInput').value;
+    $('asciiOut').innerHTML = ascii.split('\n').map(line =>
+      span(/^\s*~|~~~/.test(line) ? s.green : s.magenta, escapeHtml(line))
+    ).join('\n');
+
+    const mods = [
+      ['os', 'NixOS 25.11'], ['kernel', '6.12'], ['wm', 'Hyprland'], ['shell', 'bash'],
+      ['term', 'kitty'], ['pkgs', '1024 (nix-system)'], ['mem', '3.2 GiB / 16 GiB'], ['uptime', '2h 14m']
+    ];
+    const blocks = row => row.map(c => `<span class="block" style="background:${c}"></span>`).join('');
+    $('modsOut').innerHTML =
+      `<div>${span(s.blue, 'user')}${span(s.muted, '@')}${span(s.blue, 'nixos')}</div>` +
+      `<div>${span(s.muted, '─────────────────')}</div>` +
+      mods.map(([k, v]) => `<div>${span(s.magenta, k)}${span(s.muted, ': ')}${span(s.fg, v)}</div>`).join('') +
+      `<div class="blocks">${blocks(ansi.slice(0, 8))}</div>` +
+      `<div class="blocks">${blocks(ansi.slice(8))}</div>`;
+
+    $('promptOut').innerHTML =
+      span(s.green, 'user') + span(s.muted, '@') + span(s.green, 'nixos') + ' ' +
+      span(s.blue, '~') + ' ' + span(s.magenta, '❯') + ' ' +
+      `<span class="cursor" style="background:${s.cursor}"></span>`;
+  }
+
+  function renderBar(s) {
+    const bar = $('barMock');
+    bar.style.background = s.surface;
+    bar.style.color = s.fg;
+    bar.style.border = `1px solid ${s.selbg}`;
+    $('barLeft').innerHTML =
+      `<span class="ws" style="background:${s.green};color:${s.bg}">1</span>` +
+      `<span class="ws" style="color:${s.muted}">2</span>` +
+      `<span class="ws" style="color:${s.muted}">3</span>` +
+      span(s.muted, 'kitty');
+    const now = new Date();
+    $('barCenter').innerHTML = span(s.fg,
+      String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0'));
+    $('barRight').innerHTML =
+      span(s.green, 'cpu 18%') + span(s.yellow, 'ram 42%') + span(s.blue, 'vol 60%');
+  }
+
+  function renderDunst(s) {
+    const d = $('dunstMock');
+    d.style.background = s.surface;
+    d.style.border = `1px solid ${s.magenta}55`;
+    $('dunstTitle').style.color = s.magenta;
+    $('dunstBody').style.color = s.muted;
+  }
+
+  function renderRofi(s) {
+    const r = $('rofiMock');
+    r.style.background = s.bg;
+    r.style.border = `1px solid ${s.selbg}`;
+    const input = $('rofiInput');
+    input.style.background = s.surface;
+    input.style.color = s.muted;
+    const items = ['kitty', 'firefox', 'code', 'btop', 'thunar'];
+    $('rofiList').innerHTML = items.map((it, i) =>
+      `<div class="rofi-item" style="color:${i === 0 ? s.bg : s.fg};background:${i === 0 ? s.green : 'transparent'}">${it}</div>`
+    ).join('');
+  }
+
+  function render() {
+    const s = state;
+    const ansi = palette.deriveAnsi(s);
+    renderAnsiRow(ansi);
+    renderTerminal(s, ansi);
+    renderBar(s);
+    renderDunst(s);
+    renderRofi(s);
+    $('imgClear').hidden = !bgImageData;
+  }
+
+  buildFields();
+  syncInputs();
+  bindControls();
+  render();
+})(window.Nymphaea);

@@ -1,1 +1,46 @@
+# Nymphaea
 
+Previewer de rice para Linux en una página web, sin dependencias ni build. Sirve para
+ajustar la paleta de tu rice (kitty, fastfetch, barra estilo eww, rofi, dunst) y ver todo
+en vivo antes de tocar el sistema real.
+
+Por ahora los mockups y valores de ejemplo apuntan a **NixOS**.
+
+## Uso
+
+Abrí `index.html` en el navegador. No necesita servidor.
+
+- Editá los colores base y los seis acentos ANSI; los 16 colores del terminal se derivan solos.
+- La opacidad afecta solo al fondo del terminal, igual que `background_opacity` en kitty
+  (el damero representa tu escritorio).
+- Subí una imagen para probarla como fondo del terminal, con tint ajustable.
+- Editá el ASCII del logo y mirá cómo queda coloreado.
+- "Copiar kitty.conf" genera la paleta lista para pegar en `~/.config/kitty/kitty.conf`.
+
+La paleta se guarda en tu navegador (localStorage). Nada se envía a ningún lado.
+
+## Estructura
+
+```text
+index.html        marcado
+css/style.css     estilos
+js/color.js       utilidades de color (puras)
+js/palette.js     modelo de paleta: defaults, validación, derivación ANSI (puro)
+js/exporters.js   generadores de configs (puros: estado -> texto)
+js/app.js         interfaz y mockups
+```
+
+La lógica pura no toca el DOM, así se puede reutilizar si más adelante se porta a escritorio.
+
+## Roadmap
+
+- Exportar todo lo que se previsualiza: rofi (`.rasi`), dunst (`dunstrc`), fastfetch, eww (`scss`).
+- Exportar para NixOS / home-manager (`programs.kitty.settings`, etc.).
+- Importar un `kitty.conf` pegado para rellenar los campos.
+- Perfiles guardados y paletas de ejemplo.
+- Publicar en GitHub Pages.
+- Más adelante: app de escritorio (Tauri) que lea y escriba los dotfiles directo del disco.
+
+## Licencia
+
+MIT
