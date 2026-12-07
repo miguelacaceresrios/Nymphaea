@@ -26,5 +26,18 @@
     return Math.round((pct / 100) * 255).toString(16).padStart(2, '0');
   }
 
-  N.color = { isHex, hexToRgb, rgbToHex, mix, alphaHex };
+  // Luminancia relativa (WCAG), de 0 (negro) a 1 (blanco).
+  function luminance(hex) {
+    const [r, g, b] = hexToRgb(hex).map(v => {
+      const c = v / 255;
+      return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+    });
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  }
+
+  function isLight(hex) {
+    return luminance(hex) > 0.4;
+  }
+
+  N.color = { isHex, hexToRgb, rgbToHex, mix, alphaHex, luminance, isLight };
 })(window.Nymphaea = window.Nymphaea || {});

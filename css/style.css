@@ -37,10 +37,22 @@ button { font-size: 12px; padding: 7px 10px; border: 1px solid var(--ui-border);
 button:hover { background: var(--ui-bg); }
 input[type=file] { font-size: 11px; color: var(--ui-muted); max-width: 100%; }
 .presets { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 16px; }
+.button-like { border: 1px solid var(--ui-border); border-radius: 6px; background: var(--ui-panel); color: var(--ui-text); cursor: pointer; }
+.button-like:hover { background: var(--ui-bg); }
+.button-like:focus-visible { outline: 2px solid var(--ui-accent); outline-offset: 1px; }
 .preset { margin: 0; padding: 7px 8px; text-align: left; display: flex; flex-direction: column; gap: 5px; font-size: 11.5px; }
 .preset.active { border-color: var(--ui-accent); box-shadow: 0 0 0 1px var(--ui-accent) inset; }
 .preset-dots { display: flex; height: 10px; border-radius: 3px; overflow: hidden; }
 .preset-dots span { flex: 1; }
+#profileList { margin-bottom: 8px; }
+#profileList:empty { display: none; }
+.preset { position: relative; }
+.preset-del { position: absolute; top: 3px; right: 4px; width: auto; margin: 0; padding: 0 5px; border: none; background: none; color: var(--ui-muted); font-size: 13px; line-height: 1.2; }
+.preset-del:hover { color: var(--ui-text); background: var(--ui-bg); }
+.preset-name { padding-right: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.save-row { display: flex; gap: 6px; }
+.save-row input { flex: 1; min-width: 0; font-size: 12px; padding: 6px 8px; border: 1px solid var(--ui-border); border-radius: 6px; background: var(--ui-bg); color: var(--ui-text); }
+.save-row button { width: auto; margin: 0; }
 #importIn { height: 80px; }
 select { width: 100%; font-size: 12px; padding: 6px 8px; border: 1px solid var(--ui-border); border-radius: 6px; background: var(--ui-bg); color: var(--ui-text); }
 #exportPath { font-family: var(--mono); word-break: break-all; }

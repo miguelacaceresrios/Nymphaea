@@ -4,6 +4,7 @@
   const LS_KEY = 'nymphaea_state_v2';
   const LS_TARGET = 'nymphaea_export_target';
   const LS_ASCII = 'nymphaea_ascii';
+  const LS_PROFILES = 'nymphaea_profiles';
   const $ = id => document.getElementById(id);
 
   const FIELD_GROUPS = [
@@ -62,27 +63,96 @@
       </div>`).join('');
   }
 
-  function buildPresets() {
-    const dotKeys = ['bg', 'red', 'green', 'yellow', 'blue', 'magenta', 'cyan', 'fg'];
-    $('presetList').innerHTML = presets.map(p => `
-      <button type="button" class="preset" data-id="${p.id}" title="Aplicar ${escapeHtml(p.name)}">
-        <span>${escapeHtml(p.name)}</span>
-        <span class="preset-dots">${dotKeys.map(k => `<span style="background:${p.colors[k]}"></span>`).join('')}</span>
-      </button>`).join('');
-    $('presetList').addEventListener('click', e => {
-      const btn = e.target.closest('.preset');
-      if (!btn) return;
-      const p = presets.find(x => x.id === btn.dataset.id);
-      update(p.colors);
-      syncInputs();
+  const DOT_KEYS = ['bg', 'red', 'green', 'yellow', 'blue', 'magenta', 'cyan', 'fg'];
+
+  // Tarjeta de paleta (ejemplo o propia). Es un div con role=button para poder
+  // anidar el botón de borrar sin meter un <button> dentro de otro.
+  function paletteCard(p, deletable) {
+    return `
+      <div class="preset button-like" role="button" tabindex="0" data-id="${escapeHtml(p.id)}" title="Aplicar ${escapeHtml(p.name)}">
+        <span class="preset-name">${escapeHtml(p.name)}</span>
+        <span class="preset-dots">${DOT_KEYS.map(k => `<span style="background:${p.colors[k]}"></span>`).join('')}</span>
+        ${deletable ? `<button type="button" class="preset-del" data-del="${escapeHtml(p.id)}" aria-label="Borrar ${escapeHtml(p.name)}">×</button>` : ''}
+      </div>`;
+  }
+
+  function applyPalette(p) {
+    update(p.colors);
+    syncInputs();
+  }
+
+  function bindCardList(el, getList, onDelete) {
+    const activate = e => {
+      const del = e.target.closest('.preset-del');
+      if (del) { onDelete(del.dataset.del); return; }
+      const card = e.target.closest('.preset');
+      if (!card) return;
+      const p = getList().find(x => x.id === card.dataset.id);
+      if (p) applyPalette(p);
+    };
+    el.addEventListener('click', activate);
+    el.addEventListener('keydown', e => {
+      if ((e.key === 'Enter' || e.key === ' ') && e.target.classList.contains('preset')) {
+        e.preventDefault();
+        activate(e);
+      }
     });
   }
 
+  function buildPresets() {
+    $('presetList').innerHTML = presets.map(p => paletteCard(p, false)).join('');
+    bindCardList($('presetList'), () => presets);
+  }
+
+  // ---------- paletas propias ----------
+
+  let myProfiles = loadProfiles();
+
+  function loadProfiles() {
+    try { return N.profiles.parse(JSON.parse(localStorage.getItem(LS_PROFILES) || '[]')); } catch (e) { return []; }
+  }
+
+  function saveProfiles() {
+    try { localStorage.setItem(LS_PROFILES, JSON.stringify(myProfiles)); } catch (e) { /* sin localStorage */ }
+  }
+
+  function renderProfiles() {
+    $('profileList').innerHTML = myProfiles.map(p => paletteCard(p, true)).join('');
+    markActivePreset();
+  }
+
+  function buildProfiles() {
+    bindCardList($('profileList'), () => myProfiles, id => {
+      const p = myProfiles.find(x => x.id === id);
+      if (!p || !confirm(`¿Borrar la paleta "${p.name}"?`)) return;
+      myProfiles = N.profiles.remove(myProfiles, id);
+      saveProfiles();
+      renderProfiles();
+      $('profileMsg').textContent = `Borrada "${p.name}".`;
+    });
+
+    const doSave = () => {
+      const name = $('profileName').value;
+      const res = N.profiles.save(myProfiles, name, state);
+      const msg = $('profileMsg');
+      if (res.error) { msg.textContent = res.error; return; }
+      myProfiles = res.list;
+      saveProfiles();
+      renderProfiles();
+      $('profileName').value = '';
+      msg.textContent = res.replaced ? 'Paleta actualizada.' : 'Paleta guardada en este navegador.';
+    };
+    $('profileSave').addEventListener('click', doSave);
+    $('profileName').addEventListener('keydown', e => { if (e.key === 'Enter') doSave(); });
+    renderProfiles();
+  }
+
   function markActivePreset() {
-    document.querySelectorAll('.preset').forEach(btn => {
-      const p = presets.find(x => x.id === btn.dataset.id);
-      const match = palette.COLOR_KEYS.every(k => p.colors[k] === state[k]);
-      btn.classList.toggle('active', match);
+    const all = presets.concat(myProfiles);
+    document.querySelectorAll('.preset').forEach(card => {
+      const p = all.find(x => x.id === card.dataset.id);
+      const match = !!p && palette.COLOR_KEYS.every(k => p.colors[k] === state[k]);
+      card.classList.toggle('active', match);
     });
   }
 
@@ -332,6 +402,7 @@
   } catch (e) { /* sin localStorage */ }
 
   buildPresets();
+  buildProfiles();
   buildFields();
   syncInputs();
   bindControls();

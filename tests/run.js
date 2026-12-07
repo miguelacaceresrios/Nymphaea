@@ -1,7 +1,7 @@
 // Pruebas de la lógica pura, sin dependencias: node tests/run.js
 const path = require('path');
 global.window = {};
-['color', 'palette', 'presets', 'exporters', 'importers'].forEach(f =>
+['color', 'palette', 'presets', 'profiles', 'exporters', 'importers'].forEach(f =>
   require(path.join(__dirname, '..', 'js', f + '.js')));
 const N = window.Nymphaea;
 const B = String.fromCharCode(92); // barra invertida
@@ -24,6 +24,33 @@ test('deriveAnsi devuelve 16 colores con azul y magenta distintos', () => {
   const a = N.palette.deriveAnsi(N.palette.DEFAULTS);
   eq(a.length, 16);
   if (a[4] === a[5]) throw new Error('color4 y color5 iguales');
+});
+
+test('tema claro: negro oscuro, blanco claro y brillantes más oscuros', () => {
+  const latte = N.presets.find(p => p.id === 'catppuccin-latte').colors;
+  const s = N.palette.sanitize({ ...N.palette.DEFAULTS, ...latte });
+  const a = N.palette.deriveAnsi(s);
+  const L = N.color.luminance;
+  if (!(L(a[0]) < L(s.bg) / 2)) throw new Error('color0 no es oscuro: ' + a[0]);
+  if (!(L(a[7]) > L(a[0]))) throw new Error('color7 no es más claro que color0');
+  if (!(L(a[9]) < L(a[1]))) throw new Error('color9 no es más oscuro que color1');
+  // Y en tema oscuro, al revés:
+  const d = N.palette.deriveAnsi(N.palette.DEFAULTS);
+  eq([d[0], d[7]], [N.palette.DEFAULTS.surface, N.palette.DEFAULTS.fg]);
+});
+
+test('perfiles: guardar, reemplazar por nombre, borrar y validar', () => {
+  const P = N.profiles, s = N.palette.DEFAULTS;
+  let r = P.save([], '  Mi  paleta ', s, 'a');
+  eq([r.list.length, r.list[0].name, r.replaced], [1, 'Mi paleta', false]);
+  if ('opacity' in r.list[0].colors) throw new Error('el perfil no debe guardar opacity');
+  r = P.save(r.list, 'mi PALETA', { ...s, bg: '#000000' }, 'b');
+  eq([r.list.length, r.list[0].id, r.list[0].colors.bg, r.replaced], [1, 'a', '#000000', true]);
+  eq(P.save(r.list, '   ', s).error.length > 0, true);
+  eq(P.remove(r.list, 'a'), []);
+  const parsed = P.parse([null, { id: 'x', name: 'ok', colors: { bg: 'roto' } }, { id: 'x', name: 'dup' }, { name: 'sin id' }]);
+  eq([parsed.length, parsed[0].colors.bg], [1, N.palette.DEFAULTS.bg]);
+  eq(P.parse('basura'), []);
 });
 
 test('las paletas de ejemplo tienen todos los colores válidos', () => {

@@ -5,7 +5,6 @@
     foreground: 'fg',
     cursor: 'cursor',
     selection_background: 'selbg',
-    color0: 'surface',
     color1: 'red',
     color2: 'green',
     color3: 'yellow',
@@ -27,6 +26,7 @@
     const patch = {};
     const found = [];
     const ignored = [];
+    const ansi = {}; // color0 y color7: cuál es la superficie depende de si el tema es claro
     String(text).split(/\r?\n/).forEach(raw => {
       const line = raw.trim();
       if (!line || line.startsWith('#')) return;
@@ -38,11 +38,20 @@
         if (Number.isFinite(v)) { patch.opacity = Math.round(v * 100); found.push(key); }
         return;
       }
+      if (key === 'color0' || key === 'color7') {
+        const hex = normalizeHex(value);
+        if (hex) { ansi[key] = hex; found.push(key); } else ignored.push(key);
+        return;
+      }
       const field = KITTY_MAP[key];
       if (!field) return;
       const hex = normalizeHex(value);
       if (hex) { patch[field] = hex; found.push(key); } else ignored.push(key);
     });
+    // Tema oscuro: color0 es la superficie. Tema claro: lo es color7 (ver deriveAnsi).
+    const light = patch.bg && N.color.isLight(patch.bg);
+    const surface = light ? ansi.color7 : ansi.color0;
+    if (surface) patch.surface = surface;
     return { patch, found, ignored };
   }
 

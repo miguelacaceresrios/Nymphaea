@@ -17,6 +17,16 @@
     <h2>Paletas de ejemplo</h2>
     <div class="presets" id="presetList"></div>
 
+    <h2>Mis paletas</h2>
+    <div class="section">
+      <div class="presets" id="profileList"></div>
+      <div class="save-row">
+        <input type="text" id="profileName" maxlength="40" placeholder="Nombre de la paleta" aria-label="Nombre de la paleta">
+        <button id="profileSave" type="button">Guardar</button>
+      </div>
+      <p class="hint" id="profileMsg" role="status"></p>
+    </div>
+
     <div id="colorFields"></div>
 
     <h2>16 colores ANSI (derivados)</h2>
@@ -122,6 +132,7 @@
 <script src="js/color.js"></script>
 <script src="js/palette.js"></script>
 <script src="js/presets.js"></script>
+<script src="js/profiles.js"></script>
 <script src="js/exporters.js"></script>
 <script src="js/importers.js"></script>
 <script src="js/app.js"></script>

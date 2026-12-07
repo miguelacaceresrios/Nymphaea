@@ -15,7 +15,9 @@ Abrí `index.html` en el navegador. No necesita servidor.
 - Arrancá desde una paleta de ejemplo: Nymphaea, Catppuccin Mocha y Latte, Nord, Gruvbox Dark,
   Tokyo Night o Rosé Pine.
 - O pegá tu `kitty.conf` en "Importar" para cargar tus colores actuales.
-- Editá los colores base y los seis acentos ANSI; los 16 colores del terminal se derivan solos.
+- Guardá tus variantes en "Mis paletas" (quedan en tu navegador).
+- Editá los colores base y los seis acentos ANSI; los 16 colores del terminal se derivan solos
+  (con fondo claro se invierten negro y blanco para que todo siga legible).
 - La opacidad afecta solo al fondo del terminal, igual que `background_opacity` en kitty
   (el damero representa tu escritorio).
 - Subí una imagen para probarla como fondo del terminal, con tint ajustable.
@@ -48,6 +50,7 @@ css/style.css     estilos
 js/color.js       utilidades de color (puras)
 js/palette.js     modelo de paleta: defaults, validación, derivación ANSI (puro)
 js/presets.js     paletas de ejemplo
+js/profiles.js    paletas guardadas por el usuario (puro)
 js/exporters.js   generadores de configs y módulo home-manager (puros: estado -> texto)
 js/importers.js   lectores de configs existentes (puros: texto -> estado)
 js/app.js         interfaz y mockups
@@ -64,7 +67,6 @@ La lógica pura no toca el DOM, así se puede reutilizar si más adelante se por
 
 ## Roadmap
 
-- Guardar tus propias paletas como perfiles.
 - Importar desde otros formatos (Xresources, alacritty, foot).
 - Publicar en GitHub Pages.
 - Más adelante: app de escritorio (Tauri) que lea y escriba los dotfiles directo del disco.

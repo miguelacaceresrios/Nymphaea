@@ -34,14 +34,19 @@
 
   // Orden ANSI estándar: negro, rojo, verde, amarillo, azul, magenta, cian, blanco,
   // y luego sus versiones brillantes.
+  // Tema oscuro: negro = superficie, blanco = texto; los brillantes se aclaran.
+  // Tema claro: se invierte (negro = texto, blanco = superficie) para que el texto
+  // "negro" siga siendo legible, y los brillantes se oscurecen para no perder contraste.
   function deriveAnsi(s) {
-    const normal = [s.surface, s.red, s.green, s.yellow, s.blue, s.magenta, s.cyan, s.fg];
-    const bright = [
-      s.muted,
-      ...normal.slice(1, 7).map(c => mix(c, '#ffffff', 0.18)),
-      mix(s.fg, '#ffffff', 0.5)
+    const light = N.color.isLight(s.bg);
+    const black = light ? s.fg : s.surface;
+    const white = light ? s.surface : s.fg;
+    const accents = [s.red, s.green, s.yellow, s.blue, s.magenta, s.cyan];
+    const shift = c => (light ? mix(c, '#000000', 0.15) : mix(c, '#ffffff', 0.18));
+    return [
+      black, ...accents, white,
+      s.muted, ...accents.map(shift), mix(white, '#ffffff', 0.5)
     ];
-    return normal.concat(bright);
   }
 
   // Color de cada línea del logo: 2 (verde, "agua") si es una línea de ~, si no 1 (magenta).
