@@ -14,6 +14,9 @@
     <h1>Nymphaea</h1>
     <p class="sub">Previewer de rice: paleta, kitty, fastfetch, barra, rofi, dunst</p>
 
+    <h2>Paletas de ejemplo</h2>
+    <div class="presets" id="presetList"></div>
+
     <div id="colorFields"></div>
 
     <h2>16 colores ANSI (derivados)</h2>
@@ -56,6 +59,13 @@
         <button id="copyBtn" type="button">Copiar</button>
         <button id="downloadBtn" type="button">Descargar</button>
       </div>
+    </div>
+
+    <h2>Importar</h2>
+    <div class="section">
+      <textarea id="importIn" spellcheck="false" placeholder="Pegá acá tu kitty.conf (o solo las líneas de colores)"></textarea>
+      <button id="importBtn" type="button">Importar kitty.conf</button>
+      <p class="hint" id="importMsg" role="status"></p>
     </div>
 
     <button id="resetBtn" type="button">Restaurar paleta por defecto</button>
@@ -111,7 +121,9 @@
 
 <script src="js/color.js"></script>
 <script src="js/palette.js"></script>
+<script src="js/presets.js"></script>
 <script src="js/exporters.js"></script>
+<script src="js/importers.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>

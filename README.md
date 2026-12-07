@@ -10,6 +10,9 @@ Por ahora los mockups y valores de ejemplo apuntan a **NixOS**.
 
 Abrí `index.html` en el navegador. No necesita servidor.
 
+- Arrancá desde una paleta de ejemplo: Nymphaea, Catppuccin Mocha y Latte, Nord, Gruvbox Dark,
+  Tokyo Night o Rosé Pine.
+- O pegá tu `kitty.conf` en "Importar" para cargar tus colores actuales.
 - Editá los colores base y los seis acentos ANSI; los 16 colores del terminal se derivan solos.
 - La opacidad afecta solo al fondo del terminal, igual que `background_opacity` en kitty
   (el damero representa tu escritorio).
@@ -42,19 +45,29 @@ index.html        marcado
 css/style.css     estilos
 js/color.js       utilidades de color (puras)
 js/palette.js     modelo de paleta: defaults, validación, derivación ANSI (puro)
+js/presets.js     paletas de ejemplo
 js/exporters.js   generadores de configs y módulo home-manager (puros: estado -> texto)
+js/importers.js   lectores de configs existentes (puros: texto -> estado)
 js/app.js         interfaz y mockups
+tests/run.js      pruebas de la lógica pura
+```
+
+Para correr las pruebas (solo hace falta Node, sin instalar nada):
+
+```sh
+node tests/run.js
 ```
 
 La lógica pura no toca el DOM, así se puede reutilizar si más adelante se porta a escritorio.
 
 ## Roadmap
 
-- Importar un `kitty.conf` pegado para rellenar los campos.
-- Perfiles guardados y paletas de ejemplo.
+- Guardar tus propias paletas como perfiles.
+- Importar desde otros formatos (Xresources, alacritty, foot).
 - Publicar en GitHub Pages.
 - Más adelante: app de escritorio (Tauri) que lea y escriba los dotfiles directo del disco.
 
 ## Licencia
 
-MIT
+MIT. Las paletas de ejemplo de Catppuccin, Nord, Gruvbox, Tokyo Night y Rosé Pine son de
+sus respectivos autores, también bajo MIT.

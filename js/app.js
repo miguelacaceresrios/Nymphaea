@@ -1,8 +1,9 @@
 // Capa de interfaz: enlaza controles, persiste el estado y pinta los mockups.
 (function (N) {
-  const { palette, color, exporters } = N;
+  const { palette, color, exporters, importers, presets } = N;
   const LS_KEY = 'nymphaea_state_v2';
   const LS_TARGET = 'nymphaea_export_target';
+  const LS_ASCII = 'nymphaea_ascii';
   const $ = id => document.getElementById(id);
 
   const FIELD_GROUPS = [
@@ -59,6 +60,30 @@
             <input type="text" id="${id}_t" spellcheck="false" maxlength="7" aria-label="${label} (hex)">
           </div>`).join('')}
       </div>`).join('');
+  }
+
+  function buildPresets() {
+    const dotKeys = ['bg', 'red', 'green', 'yellow', 'blue', 'magenta', 'cyan', 'fg'];
+    $('presetList').innerHTML = presets.map(p => `
+      <button type="button" class="preset" data-id="${p.id}" title="Aplicar ${escapeHtml(p.name)}">
+        <span>${escapeHtml(p.name)}</span>
+        <span class="preset-dots">${dotKeys.map(k => `<span style="background:${p.colors[k]}"></span>`).join('')}</span>
+      </button>`).join('');
+    $('presetList').addEventListener('click', e => {
+      const btn = e.target.closest('.preset');
+      if (!btn) return;
+      const p = presets.find(x => x.id === btn.dataset.id);
+      update(p.colors);
+      syncInputs();
+    });
+  }
+
+  function markActivePreset() {
+    document.querySelectorAll('.preset').forEach(btn => {
+      const p = presets.find(x => x.id === btn.dataset.id);
+      const match = palette.COLOR_KEYS.every(k => p.colors[k] === state[k]);
+      btn.classList.toggle('active', match);
+    });
   }
 
   function syncInputs() {
@@ -118,7 +143,23 @@
     palette.COLOR_KEYS.forEach(bindColor);
     $('opacity').addEventListener('input', e => update({ opacity: e.target.value }));
     $('tint').addEventListener('input', e => update({ tint: e.target.value }));
-    $('asciiInput').addEventListener('input', render);
+    $('asciiInput').addEventListener('input', () => {
+      try { localStorage.setItem(LS_ASCII, $('asciiInput').value); } catch (e) { /* sin localStorage */ }
+      render();
+    });
+
+    $('importBtn').addEventListener('click', () => {
+      const { patch, found, ignored } = importers.kitty($('importIn').value);
+      const msg = $('importMsg');
+      if (!found.length) {
+        msg.textContent = 'No encontré colores de kitty (background, foreground, color0–color8…).';
+        return;
+      }
+      update(patch);
+      syncInputs();
+      msg.textContent = `Importados ${found.length} valores.` +
+        (ignored.length ? ` Ignorados (no son hex): ${ignored.join(', ')}.` : '');
+    });
 
     $('imgInput').addEventListener('change', e => {
       const file = e.target.files[0];
@@ -281,9 +322,16 @@
     renderDunst(s);
     renderRofi(s);
     renderExport();
+    markActivePreset();
     $('imgClear').hidden = !bgImageData;
   }
 
+  try {
+    const savedAscii = localStorage.getItem(LS_ASCII);
+    if (savedAscii !== null) $('asciiInput').value = savedAscii;
+  } catch (e) { /* sin localStorage */ }
+
+  buildPresets();
   buildFields();
   syncInputs();
   bindControls();
