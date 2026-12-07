@@ -12,12 +12,8 @@
 <body>
 <div class="orbs" aria-hidden="true"><span></span><span></span><span></span></div>
 
-<header class="nav">
-  <a class="brand" href="#top">
-    <svg class="lotus" viewBox="0 0 64 64" aria-hidden="true"><use href="#lotus"/></svg>
-    <span>Nymphaea</span>
-  </a>
-  <nav class="nav-links">
+<header class="nav" id="nav">
+  <nav class="nav-links" aria-label="Principal">
     <a href="#studio" data-open-tab="palettes">Paletas</a>
     <a href="#studio" data-open-tab="export">Exportar</a>
     <a href="https://github.com/miguelacaceresrios/Nymphaea" target="_blank" rel="noopener">GitHub ↗</a>
@@ -25,18 +21,26 @@
 </header>
 
 <main id="top">
-  <section class="hero">
-    <p class="eyebrow">previewer de rice para linux</p>
-    <h1>Tu <em>rice</em>, antes de<br>tocar tu <em>rice</em>.</h1>
-    <p class="lead">Probá paletas en vivo sobre kitty, rofi, dunst, fastfetch y tu barra. Cuando te guste,
-      exportá la config lista para pegar, o directo a home-manager.</p>
-    <div class="cta">
-      <a class="btn btn-primary" href="#studio" data-open-tab="colors">Empezar a personalizar</a>
-      <a class="btn btn-ghost" href="#studio" data-open-tab="palettes">Explorar paletas</a>
+  <section class="hero" id="hero">
+    <canvas class="garden" id="gardenBase" aria-hidden="true"></canvas>
+    <canvas class="garden" id="gardenFx" aria-hidden="true"></canvas>
+    <div class="hero-veil" aria-hidden="true"></div>
+
+    <div class="hero-content">
+      <p class="wordmark">Nymphaea</p>
+      <h1>Ordená tu escritorio<br>como quien <em>rastrilla arena</em>.</h1>
+      <p class="lead">Probá paletas en vivo sobre kitty, rofi, dunst y fastfetch.
+        Tu sistema no se toca hasta que todo esté en calma.</p>
+      <div class="cta">
+        <a class="btn btn-primary" href="#studio" data-open-tab="colors">Empezar a personalizar</a>
+        <a class="btn btn-ghost" href="#studio" data-open-tab="palettes">Explorar paletas</a>
+      </div>
+      <ul class="chips" aria-label="Apps soportadas">
+        <li>kitty</li><li>rofi</li><li>dunst</li><li>fastfetch</li><li>eww</li><li>NixOS · home-manager</li>
+      </ul>
     </div>
-    <ul class="chips" aria-label="Apps soportadas">
-      <li>kitty</li><li>rofi</li><li>dunst</li><li>fastfetch</li><li>eww</li><li>NixOS · home-manager</li>
-    </ul>
+
+    <p class="garden-hint" id="gardenHint"><span class="hint-mouse">mové el cursor para rastrillar · clic en la arena o el agua</span><span class="hint-touch">tocá la arena o el agua</span></p>
   </section>
 
   <section class="studio" id="studio">
@@ -196,6 +200,7 @@
 <script src="js/profiles.js"></script>
 <script src="js/exporters.js"></script>
 <script src="js/importers.js"></script>
+<script src="js/garden.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>

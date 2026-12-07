@@ -13,6 +13,9 @@ Por ahora los mockups y valores de ejemplo apuntan a **NixOS**.
 
 Abrí `index.html` en el navegador. No necesita servidor.
 
+La portada es un jardín zen que toma tu paleta: mové el cursor para rastrillar la arena,
+hacé clic en la arena para dejar círculos o en el agua para hacer ondas.
+
 - Arrancá desde una paleta de ejemplo: Nymphaea, Catppuccin Mocha y Latte, Nord, Gruvbox Dark,
   Tokyo Night o Rosé Pine.
 - O pegá tu `kitty.conf` en "Importar" para cargar tus colores actuales.
@@ -55,6 +58,7 @@ js/presets.js     paletas de ejemplo
 js/profiles.js    paletas guardadas por el usuario (puro)
 js/exporters.js   generadores de configs y módulo home-manager (puros: estado -> texto)
 js/importers.js   lectores de configs existentes (puros: texto -> estado)
+js/garden.js      jardín zen interactivo de la portada (canvas, teñido con la paleta)
 js/app.js         interfaz y mockups
 tests/run.js      pruebas de la lógica pura
 ```

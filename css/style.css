@@ -15,6 +15,8 @@
   --c-blue: #8aa6c8; --c-magenta: #e8b4c2; --c-cyan: #8fb8a4;
   --c-page: #0d0f0d;     /* fondo de la página: bg un poco más profundo (lo calcula app.js) */
   --c-on-accent: #131513;
+  --text-glow: 0 2px 24px rgba(0, 0, 0, .55);   /* legibilidad sobre el jardín; app.js lo ajusta en temas claros */
+  --em-glow: 0 2px 18px rgba(0, 0, 0, .45);
 
   --glass: color-mix(in srgb, var(--c-surface) 58%, transparent);
   --glass-strong: color-mix(in srgb, var(--c-surface) 78%, transparent);
@@ -57,33 +59,76 @@ code { font-family: var(--mono); font-size: .92em; padding: 1px 5px; border-radi
 }
 
 /* ============ Nav ============ */
+/* Fija y transparente sobre el jardín; se vuelve vidrio al hacer scroll. Sin marca: la marca vive en el hero. */
 .nav {
-  position: sticky; top: 0; z-index: 20;
-  display: flex; align-items: center; justify-content: space-between;
-  padding: 14px clamp(16px, 4vw, 48px);
-  background: color-mix(in srgb, var(--c-page) 55%, transparent);
-  -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
-  border-bottom: 1px solid var(--line);
+  position: fixed; top: 0; left: 0; right: 0; z-index: 20;
+  display: flex; align-items: center; justify-content: flex-end;
+  padding: 16px clamp(16px, 4vw, 48px);
+  border-bottom: 1px solid transparent;
+  transition: background-color .3s ease, border-color .3s ease, backdrop-filter .3s ease;
 }
-.brand { display: flex; align-items: center; gap: 10px; text-decoration: none; font-family: var(--serif); font-size: 24px; letter-spacing: .01em; }
-.lotus { width: 28px; height: 28px; }
-.nav-links { display: flex; gap: 22px; font-size: 13px; }
-.nav-links a { text-decoration: none; color: var(--text-soft); transition: color .2s; }
-.nav-links a:hover { color: var(--c-fg); }
+.nav.scrolled {
+  background: color-mix(in srgb, var(--c-page) 60%, transparent);
+  -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
+  border-bottom-color: var(--line);
+}
+.nav-links { display: flex; gap: 6px; font-size: 13px; }
+.nav-links a {
+  text-decoration: none; color: var(--c-fg); padding: 7px 14px; border-radius: 999px;
+  background: color-mix(in srgb, var(--c-page) 35%, transparent);
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  border: 1px solid var(--line); transition: background-color .2s, border-color .2s;
+}
+.nav-links a:hover { border-color: var(--line-strong); background: color-mix(in srgb, var(--c-page) 55%, transparent); }
 
-/* ============ Hero ============ */
-.hero { max-width: 980px; margin: 0 auto; padding: clamp(56px, 10vh, 110px) 24px 48px; text-align: center; }
-.eyebrow { font-family: var(--mono); font-size: 12px; letter-spacing: .18em; text-transform: uppercase; color: var(--c-green); margin: 0 0 18px; }
+/* ============ Hero: jardín zen ============ */
+.hero {
+  position: relative; height: 100vh; min-height: 640px; max-height: 1100px; overflow: hidden;
+  display: flex; align-items: flex-end; justify-content: center;
+  touch-action: pan-y; cursor: crosshair;
+}
+.garden { position: absolute; inset: 0; width: 100%; height: 100%; display: block; opacity: 0; transition: opacity 1.2s ease; }
+.garden-ready .garden { opacity: 1; }
+.hero-veil {
+  position: absolute; inset: 0; pointer-events: none;
+  background:
+    radial-gradient(70% 55% at 50% 78%, color-mix(in srgb, var(--c-page) 62%, transparent), transparent 70%),
+    linear-gradient(to bottom, transparent 70%, var(--c-page));
+}
+.hero-content {
+  position: relative; z-index: 2; max-width: 920px; padding: 0 24px clamp(64px, 11vh, 120px); text-align: center;
+  pointer-events: none; /* se puede rastrillar por debajo del texto */
+}
+.hero-content a { pointer-events: auto; }
+.wordmark {
+  font-family: var(--serif); font-style: italic; font-size: clamp(26px, 3vw, 36px); margin: 0 0 14px;
+  letter-spacing: .02em; color: var(--c-fg); text-shadow: var(--text-glow);
+}
+.wordmark::before, .wordmark::after {
+  content: ''; display: inline-block; width: 38px; height: 1px; vertical-align: middle; margin: 0 14px;
+  background: color-mix(in srgb, var(--c-fg) 45%, transparent);
+}
 .hero h1 {
-  font-family: var(--serif); font-weight: 400; margin: 0;
-  font-size: clamp(44px, 7.4vw, 92px); line-height: .98; letter-spacing: -.02em;
+  font-family: var(--serif); font-weight: 400; margin: 0; color: var(--c-fg);
+  font-size: clamp(40px, 6.4vw, 84px); line-height: 1; letter-spacing: -.015em;
+  text-shadow: var(--text-glow);
 }
 .hero h1 em {
   font-style: italic;
   background: linear-gradient(100deg, var(--c-magenta), var(--c-cyan) 60%, var(--c-green));
   -webkit-background-clip: text; background-clip: text; color: transparent;
+  filter: drop-shadow(var(--em-glow));
 }
-.lead { max-width: 600px; margin: 22px auto 0; font-size: 16.5px; line-height: 1.6; color: var(--text-soft); }
+.lead { max-width: 580px; margin: 22px auto 0; font-size: 16.5px; line-height: 1.6; color: var(--c-fg); opacity: .86; text-shadow: var(--text-glow); }
+.garden-hint {
+  position: absolute; z-index: 2; left: 50%; bottom: 18px; transform: translateX(-50%); margin: 0;
+  font: 11px var(--mono); letter-spacing: .08em; color: var(--c-fg); opacity: .6; white-space: nowrap;
+  max-width: calc(100% - 32px); overflow: hidden; text-overflow: ellipsis;
+  pointer-events: none; transition: opacity 1.2s ease;
+}
+.garden-hint.done { opacity: 0; }
+.hint-touch { display: none; }
+@media (hover: none) { .hint-mouse { display: none; } .hint-touch { display: inline; } }
 .cta { display: flex; justify-content: center; gap: 12px; margin-top: 32px; flex-wrap: wrap; }
 .chips { list-style: none; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; padding: 0; margin: 34px 0 0; }
 .chips li { font-family: var(--mono); font-size: 11.5px; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--glass); color: var(--text-soft); }

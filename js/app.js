@@ -178,6 +178,26 @@
     const dark = light ? s.fg : s.bg, bright = light ? s.bg : s.fg;
     root.setProperty('--c-on-accent', color.isLight(s.magenta) ? dark : bright);
     document.querySelector('meta[name="theme-color"]').setAttribute('content', page);
+    root.setProperty('--text-glow', light ? '0 1px 22px rgba(255,255,255,.75)' : '0 2px 24px rgba(0,0,0,.55)');
+    root.setProperty('--em-glow', light ? '0 1px 14px rgba(255,255,255,.6)' : '0 2px 18px rgba(0,0,0,.45)');
+    if (garden) garden.setPalette(s);
+  }
+
+  // ---------- jardín de la portada ----------
+
+  let garden = null;
+  function initGarden() {
+    if (!N.garden || !window.ResizeObserver || !window.IntersectionObserver) return;
+    garden = N.garden.create($('hero'), $('gardenBase'), $('gardenFx'), {
+      onFirstInteract: () => setTimeout(() => $('gardenHint').classList.add('done'), 2500)
+    });
+  }
+
+  function bindNav() {
+    const nav = $('nav');
+    const onScroll = () => nav.classList.toggle('scrolled', window.scrollY > 40);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
   }
 
   // ---------- pestañas y modo foco ----------
@@ -477,6 +497,8 @@
   syncInputs();
   bindControls();
   bindTabs();
+  bindNav();
+  initGarden();
   render();
   // Habilitar transiciones recién después de pintar con la paleta guardada.
   requestAnimationFrame(() => requestAnimationFrame(() => document.documentElement.classList.remove('no-anim')));
