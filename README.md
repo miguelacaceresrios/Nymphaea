@@ -4,6 +4,8 @@ Previewer de rice para Linux en una página web, sin dependencias ni build. Sirv
 ajustar la paleta de tu rice (kitty, fastfetch, barra estilo eww, rofi, dunst) y ver todo
 en vivo antes de tocar el sistema real.
 
+Probalo online: https://miguelacaceresrios.github.io/Nymphaea/
+
 Por ahora los mockups y valores de ejemplo apuntan a **NixOS**.
 
 ## Uso
